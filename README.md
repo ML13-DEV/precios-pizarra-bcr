@@ -40,7 +40,7 @@ Es el mismo de `update_precios.py`:
 
 Hay dos diferencias con `update_precios.py`:
 
-- **Girasol:** si no hay pizarra, se usa el precio estimativo de la Cámara. La BCR no publicó pizarra de girasol entre el 18/08 y el 03/12/2026. Antes esos días repetían el precio de agosto (unos 500 USD/t). Ahora usan el estimativo (unos 480 USD/t a fines de noviembre).
+- **Girasol:** si no hay pizarra, se usa el precio estimativo de la Cámara. Desde junio de 2026, la BCR publicó pizarra de girasol solo 8 días (18/06, 02/07, 31/07, 10/08, 13/10, 04/12, 09/12 y 10/12). Antes, los demás días repetían el último pizarra: del 14/10 al 25/11 seguía el del 13/10 (unos 500 USD/t). Ahora usan el estimativo de cada día (474 USD/t la semana del 29/11).
 - **Dólar del día de la corrida:** no se usa, porque no es definitivo hasta el cierre.
 
 En soja, maíz y trigo, las semanas del 07/06 al 22/11/2026 dan exactamente lo mismo que la serie anterior.
