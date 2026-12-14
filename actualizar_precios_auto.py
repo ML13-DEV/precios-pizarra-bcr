@@ -9,10 +9,13 @@ Fuentes:
 Método (el mismo de update_precios.py):
 - diario: precio en USD = precio pizarra (ARS/t) / divisa compra del día;
 - días sin cotización (S/C): último precio anterior;
-- girasol: si no hay pizarra, se usa el precio estimativo de la Cámara; si tampoco hay, el último precio;
+- si no hay pizarra, se usa el precio estimativo de la Cámara; si tampoco hay, el último precio (los cuatro granos);
 - semanal: promedio de los días de cada semana, semanas que cierran el domingo.
 
-La historia semanal hasta el 31/05/2026 está en base_semanal_hasta_2026-05-31.csv y no se vuelve a bajar.
+La historia semanal hasta el 31/05/2026 está en base_semanal_hasta_2026-05-31.csv, y la composición de cada semana
+(días con pizarra, estimativo o repetidos) en base_composicion_hasta_2026-05-31.csv. No se vuelven a bajar. Las dos se
+armaron con la historia diaria completa de la BCR desde 2002 (auditada el 14/12/2026 contra los Excel: soja, maíz y trigo
+coinciden día por día en la pizarra; los cuatro granos se rearmaron con la regla del estimativo).
 Desde el 01/06/2026 todo se baja de nuevo en cada corrida. Mayo de 2026 se baja también y se compara con
 los archivos de control: si la fuente cambió algún valor viejo, el script frena sin escribir nada.
 
@@ -40,7 +43,7 @@ CORTE = pd.Timestamp('2026-05-31')          # último domingo de la base
 CONTROL_DESDE = pd.Timestamp('2026-05-01')  # mes que se baja de nuevo para controlar
 HOY = pd.Timestamp(date.today())
 CULTIVOS = {'girasol': 9, 'maiz': 3, 'soja': 13, 'trigo': 8}  # código de producto en la BCR
-CON_ESTIMATIVO = {'girasol'}
+CON_ESTIMATIVO = set(CULTIVOS)  # si no hay pizarra, estimativo de la Cámara (los cuatro granos desde el 14/12/2026)
 
 API_BNA = 'https://api.errepar.com/syserrepar/apidolar/api/CotizacionesBNAII/byDates'
 BCR = 'https://www.cac.bcr.com.ar/es/precios-de-pizarra/consultas'
@@ -204,7 +207,12 @@ for c, cod in CULTIVOS.items():
 
 if (HOY - dolar.Fecha.max()).days > 5:
     avisos.append(f'dólar: el último dato es del {dolar.Fecha.max().date()}')
-pd.concat([pd.read_csv(DATOS / f'composicion_semanal_{c}.csv') for c in CULTIVOS]).to_csv(OUT / 'precios_composicion_semanal.csv', index=False)
+comp_base = pd.read_csv(AQUI / f'base_composicion_hasta_{CORTE.date()}.csv')  # 2002 hasta el corte, bajada de la BCR
+comp = pd.concat([comp_base] + [pd.read_csv(DATOS / f'composicion_semanal_{c}.csv') for c in CULTIVOS])
+comp = comp.sort_values(['cultivo', 'semana']).reset_index(drop=True)
+if comp.duplicated(['cultivo', 'semana']).any():
+    falla('la composición semanal tiene semanas repetidas entre la base y lo bajado')
+comp.to_csv(OUT / 'precios_composicion_semanal.csv', index=False)
 dolar.to_csv(DATOS / 'df_dolard.csv', index=False)
 
 # ---------------------------------------------------------------- 2) análisis para el panel
